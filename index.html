@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calendario de Adviento para Ti ❤️</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-top: #0f172a;
+      --bg-bottom: #1e1b2e;
+      --card-bg: rgba(255, 255, 255, 0.08);
+      --card-open: rgba(230, 184, 106, 0.16);
+      --gold: #e6b86a;
+      --red: #b91c1c;
+      --red-light: #dc2626;
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      color: var(--text);
+      background: radial-gradient(circle at top, #27182d 0%, var(--bg-top) 55%, var(--bg-bottom) 100%);
+      overflow-x: hidden;
+      padding: 2rem 1rem 4rem;
+    }
+
+    /* Nieve */
+    #snow-container {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .snowflake {
+      position: absolute;
+      top: -10px;
+      color: rgba(255, 255, 255, 0.7);
+      user-select: none;
+      animation: fall linear infinite;
+    }
+
+    @keyframes fall {
+      to {
+        transform: translateY(105vh) rotate(360deg);
+      }
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 0.35rem 0.9rem;
+      border-radius: 999px;
+      background: rgba(230, 184, 106, 0.15);
+      border: 1px solid rgba(230, 184, 106, 0.4);
+      color: var(--gold);
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      margin-bottom: 0.9rem;
+    }
+
+    h1 {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: clamp(2rem, 5vw, 3.1rem);
+      color: #fff;
+      margin-bottom: 0.6rem;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      max-width: 560px;
+      margin: 0 auto 1.2rem;
+      line-height: 1.5;
+      font-size: 0.98rem;
+    }
+
+    .progress-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 0.45rem 1rem;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      color: var(--gold);
+    }
+
+    /* Cuadrícula de 24 días */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(125px, 1fr));
+      gap: 1rem;
+    }
+
+    .door {
+      position: relative;
+      aspect-ratio: 1 / 1;
+      border-radius: 18px;
+      background: var(--card-bg);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(8px);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease, background 0.22s ease;
+      overflow: hidden;
+      color: var(--text);
+    }
+
+    .door::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(230, 184, 106, 0.12), transparent 60%);
+      opacity: 0;
+      transition: opacity 0.22s ease;
+    }
+
+    .door:hover {
+      transform: translateY(-4px);
+      border-color: var(--gold);
+      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .door:hover::before {
+      opacity: 1;
+    }
+
+    .door.special {
+      background: linear-gradient(145deg, rgba(185, 28, 28, 0.55), rgba(127, 29, 29, 0.75));
+      border-color: rgba(230, 184, 106, 0.55);
+    }
+
+    .door.opened {
+      background: var(--card-open);
+      border-color: rgba(230, 184, 106, 0.6);
+    }
+
+    .door.locked {
+      opacity: 0.62;
+    }
+
+    .door.locked:hover {
+      border-color: rgba(255, 255, 255, 0.25);
+      transform: translateY(-2px);
+    }
+
+    .door-number {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 2rem;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .door-status {
+      font-size: 0.76rem;
+      color: var(--muted);
+      letter-spacing: 0.02em;
+    }
+
+    .door.opened .door-status {
+      color: var(--gold);
+      font-weight: 600;
+    }
+
+    .door-icon {
+      font-size: 1.2rem;
+    }
+
+    .shake {
+      animation: shake 0.35s ease;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      50% { transform: translateX(6px); }
+      75% { transform: translateX(-4px); }
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 18, 0.78);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.2rem;
+      z-index: 20;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    .modal-backdrop.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 440px;
+      background: linear-gradient(160deg, #1f1930 0%, #141829 100%);
+      border: 1px solid rgba(230, 184, 106, 0.45);
+      border-radius: 24px;
+      padding: 2rem 1.75rem;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      transform: scale(0.92);
+      transition: transform 0.25s ease;
+    }
+
+    .modal-backdrop.active .modal {
+      transform: scale(1);
+    }
+
+    .modal-day {
+      display: inline-block;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--gold);
+      margin-bottom: 0.7rem;
+    }
+
+    .modal-emoji {
+      font-size: 3rem;
+      margin-bottom: 0.6rem;
+    }
+
+    .modal-title {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 1.65rem;
+      margin-bottom: 0.85rem;
+      color: #fff;
+    }
+
+    .modal-text {
+      color: #e2e8f0;
+      line-height: 1.65;
+      font-size: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .modal-sign {
+      font-size: 0.85rem;
+      color: var(--gold);
+      margin-bottom: 1.4rem;
+      font-style: italic;
+    }
+
+    .btn-close {
+      background: linear-gradient(135deg, var(--red), var(--red-light));
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 0.75rem 1.6rem;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: filter 0.2s ease, transform 0.15s ease;
+    }
+
+    .btn-close:hover {
+      filter: brightness(1.1);
+      transform: translateY(-1px);
+    }
+
+    /* Aviso de día bloqueado */
+    .toast {
+      position: fixed;
+      bottom: 1.5rem;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #1e293b;
+      border: 1px solid rgba(230, 184, 106, 0.5);
+      color: #fff;
+      padding: 0.8rem 1.25rem;
+      border-radius: 14px;
+      font-size: 0.9rem;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      z-index: 30;
+      text-align: center;
+      max-width: 90vw;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 2.5rem;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+  </style>
+</head>
+<body>
+  <div id="snow-container" aria-hidden="true"></div>
+
+  <main class="container">
+    <header>
+      <div class="badge">✨ Diciembre contigo ✨</div>
+      <h1 id="titulo">Calendario de Adviento</h1>
+      <p class="subtitle">
+        Un detallito cada día hasta Navidad para recordarte lo mucho que te quiero. Abre uno por día y sin hacer trampa.
+      </p>
+      <div class="progress-bar" id="progress">🎁 Abiertos: 0 / 24</div>
+    </header>
+
+    <section class="grid" id="calendar-grid" aria-label="Días del calendario de adviento"></section>
+
+    <footer id="footer-firma"></footer>
+  </main>
+
+  <!-- Modal de sorpresa -->
+  <div class="modal-backdrop" id="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal">
+      <div class="modal-day" id="modal-day">Día 1 de diciembre</div>
+      <div class="modal-emoji" id="modal-emoji">❤️</div>
+      <h2 class="modal-title" id="modal-title">Título</h2>
+      <p class="modal-text" id="modal-text">Mensaje</p>
+      <div class="modal-sign" id="modal-sign"></div>
+      <button class="btn-close" id="btn-close">Guardar recuerdo</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // =====================================================
+    // PERSONALIZA AQUÍ EL CALENDARIO
+    // =====================================================
+    const CONFIG = {
+      nombreNovio: "Mi Amor",      // Cambia por su nombre o apodo
+      tuNombre: "Tu novia ❤️",     // Cambia por tu nombre
+      bloquearPorFecha: true       // Cambia a false si quieres probar abrir todos los días ya
+    };
+
+    const SORPRESAS = [
+      { dia: 1,  emoji: "💌", titulo: "Empieza nuestro diciembre", texto: "Quise hacerte esto para que cada día antes de Navidad tengas una pequeña razón extra para sonreír. Gracias por existir." },
+      { dia: 2,  emoji: "🎟️", titulo: "Vale por un masaje", texto: "Canjeable hoy o cuando quieras: 20 minutos de masaje en espalda y hombros sin quejas y con toda mi atención." },
+      { dia: 3,  emoji: "🎵", titulo: "Nuestra canción", texto: "Hoy pon la canción que más te recuerda a mí y mándamela por mensaje. Quiero escucharla pensando en ti." },
+      { dia: 4,  emoji: "🍿", titulo: "Noche de pelis a tu elección", texto: "Tú eliges la película o serie que quieras, sin negociación. Yo pongo los abrazos y la compañía." },
+      { dia: 5,  emoji: "✨", titulo: "Lo que más amo de ti", texto: "Amo tu forma de hacerme reír incluso en los días pesados. Estar contigo se siente como casa." },
+      { dia: 6,  emoji: "🍔", titulo: "Antojo patrocinado", texto: "Vale por tu antojo favorito de la semana (tacos, hamburguesa, postre o café). Dime cuándo lo cobras." },
+      { dia: 7,  emoji: "📸", titulo: "Reto de foto", texto: "Hoy nos toca tomarnos una foto juntos —aunque estemos despeinados— para guardarla en nuestros recuerdos de diciembre." },
+      { dia: 8,  emoji: "🔥", titulo: "Beso sin prisas", texto: "En cuanto me veas hoy, tienes derecho a reclamar un beso largo de mínimo 10 segundos. Prohibido soltarse antes." },
+      { dia: 9,  emoji: "🌙", titulo: "Un deseo contigo", texto: "Si pudiéramos escaparnos un fin de semana a cualquier lugar, ¿a dónde te gustaría que fuéramos? Cuéntame hoy." },
+      { dia: 10, emoji: "☕", titulo: "Desayuno o café especial", texto: "Vale por un café o desayuno preparado por mí para que empieces el día consentido." },
+      { dia: 11, emoji: "🎮", titulo: "Tiempo libre para ti", texto: "Hoy te regalo un rato sin interrupciones para tu hobby favorito… y luego vuelves por tus besos." },
+      { dia: 12, emoji: "📝", titulo: "3 cosas que admiro de ti", texto: "1. Tu esfuerzo diario. 2. Lo noble que eres con quienes amas. 3. Cómo me haces sentir segura y feliz." },
+      { dia: 13, emoji: "💋", titulo: "Vale por una noche romántica", texto: "Tú dices el día de esta semana: música, cero celulares y todo el tiempo solo para nosotros dos." },
+      { dia: 14, emoji: "🍫", titulo: "Dulce sorpresa", texto: "Pista del día: te debo tu chocolate o dulce favorito. ¡Recuérdamelo hoy!" },
+      { dia: 15, emoji: "⭐", titulo: "Mi recuerdo favorito", texto: "Hoy te voy a contar cuál ha sido mi momento favorito contigo este año. Prepárate para escucharme cursilerías." },
+      { dia: 16, emoji: "🚗", titulo: "Paseo improvisado", texto: "Salgamos a dar una vuelta en la tarde o noche: música buena, plática larga y cero prisa." },
+      { dia: 17, emoji: "🤗", titulo: "Abrazo recarga-energía", texto: "Cuando te sientas cansado, ven por un abrazo largo. No arregla el mundo, pero reinicia el día." },
+      { dia: 18, emoji: "🎲", titulo: "Pregunta indiscreta", texto: "Hoy tenemos derecho a hacernos una pregunta sincera y atrevida cada uno. Vale responder sin pena." },
+      { dia: 19, emoji: "🍕", titulo: "Cena sin cocinar", texto: "Hoy pedimos algo rico o salimos por cena ligera para descansar y platicar a gusto." },
+      { dia: 20, emoji: "💫", titulo: "Gracias por estar", texto: "A veces la rutina va rápido y se me olvida decírtelo: gracias por cuidarme, escucharme y elegirme cada día." },
+      { dia: 21, emoji: "🎟️", titulo: "Comodín de deseo", texto: "Este cupón es un comodín: pide un favor o capricho razonable y hoy te digo que sí." },
+      { dia: 22, emoji: "🎶", titulo: "Baila conmigo", texto: "Hoy me debes un baile lento en la sala, aunque no haya fiesta y solo suene una canción en el celular." },
+      { dia: 23, emoji: "🎄", titulo: "Ya casi es Navidad", texto: "Solo falta un día. Mi mejor regalo de este año ya lo tengo y está leyendo esto justo ahora." },
+      { dia: 24, emoji: "🎁", titulo: "¡Feliz Navidad, mi amor!", texto: "Gracias por ser mi compañero, mi risa diaria y mi persona favorita. Que esta sea una de muchísimas Navidades juntos. Te amo infinito. ❤️" }
+    ];
+
+    // =====================================================
+    // LÓGICA DEL CALENDARIO
+    // =====================================================
+    const STORAGE_KEY = "adviento_novio_abiertos_v1";
+    const grid = document.getElementById("calendar-grid");
+    const progressEl = document.getElementById("progress");
+    const modalBackdrop = document.getElementById("modal-backdrop");
+    const toast = document.getElementById("toast");
+
+    document.getElementById("titulo").textContent = `Para ${CONFIG.nombreNovio} ❤️`;
+    document.getElementById("footer-firma").textContent = `Hecho con todo mi amor por ${CONFIG.tuNombre}`;
+
+    let abiertos = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+    let toastTimeout;
+
+    function estaDesbloqueado(dia) {
+      if (!CONFIG.bloquearPorFecha) return true;
+      const hoy = new Date();
+      const mes = hoy.getMonth(); // 11 = diciembre
+      const diaHoy = hoy.getDate();
+      if (mes === 11) return dia <= diaHoy;
+      return false;
+    }
+
+    function mostrarToast(mensaje) {
+      toast.textContent = mensaje;
+      toast.classList.add("show");
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => toast.classList.remove("show"), 2600);
+    }
+
+    function abrirModal(item) {
+      document.getElementById("modal-day").textContent = `Día ${item.dia} de diciembre`;
+      document.getElementById("modal-emoji").textContent = item.emoji;
+      document.getElementById("modal-title").textContent = item.titulo;
+      document.getElementById("modal-text").textContent = item.texto;
+      document.getElementById("modal-sign").textContent = `— Con amor, ${CONFIG.tuNombre}`;
+      modalBackdrop.classList.add("active");
+    }
+
+    function cerrarModal() {
+      modalBackdrop.classList.remove("active");
+    }
+
+    function actualizarProgreso() {
+      progressEl.textContent = `🎁 Abiertos: ${abiertos.length} / 24`;
+    }
+
+    function renderCalendario() {
+      grid.innerHTML = "";
+
+      SORPRESAS.forEach((item) => {
+        const desbloqueado = estaDesbloqueado(item.dia);
+        const yaAbierto = abiertos.includes(item.dia);
+
+        const btn = document.createElement("button");
+        btn.className = "door";
+        if (item.dia === 24) btn.classList.add("special");
+        if (yaAbierto) btn.classList.add("opened");
+        if (!desbloqueado) btn.classList.add("locked");
+
+        btn.innerHTML = `
+          <span class="door-icon">${yaAbierto ? item.emoji : (desbloqueado ? "🎁" : "🔒")}</span>
+          <span class="door-number">${item.dia}</span>
+          <span class="door-status">${yaAbierto ? "Abierto" : (desbloqueado ? "Abrir" : "Pronto")}</span>
+        `;
+
+        btn.addEventListener("click", () => {
+          if (!desbloqueado) {
+            btn.classList.remove("shake");
+            void btn.offsetWidth;
+            btn.classList.add("shake");
+            mostrarToast(`¡Sin hacer trampa! 😉 Esta sorpresa se abre el ${item.dia} de diciembre.`);
+            return;
+          }
+
+          if (!yaAbierto) {
+            abiertos.push(item.dia);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(abiertos));
+            renderCalendario();
+          }
+          abrirModal(item);
+        });
+
+        grid.appendChild(btn);
+      });
+
+      actualizarProgreso();
+    }
+
+    // Cerrar modal con botón, fondo o tecla Escape
+    document.getElementById("btn-close").addEventListener("click", cerrarModal);
+    modalBackdrop.addEventListener("click", (e) => {
+      if (e.target === modalBackdrop) cerrarModal();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") cerrarModal();
+    });
+
+    // Efecto de nieve ligero
+    function crearNieve() {
+      const snowContainer = document.getElementById("snow-container");
+      const cantidad = 35;
+      for (let i = 0; i < cantidad; i++) {
+        const flake = document.createElement("span");
+        flake.className = "snowflake";
+        flake.textContent = "❄";
+        flake.style.left = `${Math.random() * 100}vw`;
+        flake.style.fontSize = `${8 + Math.random() * 14}px`;
+        flake.style.opacity = `${0.25 + Math.random() * 0.65}`;
+        flake.style.animationDuration = `${7 + Math.random() * 10}s`;
+        flake.style.animationDelay = `${Math.random() * 8}s`;
+        snowContainer.appendChild(flake);
+      }
+    }
+
+    crearNieve();
+    renderCalendario();
+  </script>
+</body>
+</html>
